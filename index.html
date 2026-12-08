@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Amigo Secreto Navideño</title>
+<meta name="description" content="Tu enlace privado del amigo secreto navideño.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='13' width='22' height='16' rx='2' fill='%23c8102e'/%3E%3Crect x='3' y='9' width='26' height='6' rx='2' fill='%23a10c23'/%3E%3Cpath d='M16 9v20' stroke='%23e9b949' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.full{min-height:100dvh;display:flex;flex-direction:column}
+.full .wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;padding-bottom:24px}
+.ev{margin:18px 0 0;font-weight:800;color:var(--gold);font-size:17px}
+.hint{color:#cfe0d6;margin:4px auto 0;max-width:40ch}
+.after{color:#cfe0d6;margin:26px auto 0;max-width:46ch}
+.bad{max-width:52ch;margin:26px auto 0;padding:20px;border-radius:16px;background:#ffffff14;border:1px dashed #ffffff40}
+.res .btn.ghost{color:#fff;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="band hero full">
+  <svg class="garland" id="gar" aria-hidden="true"></svg>
+  <div class="wrap center">
+    <p class="ev" id="ev">Amigo Secreto Navideño</p>
+    <h1 id="hi">Hola</h1>
+    <ul class="chips" id="chips"></ul>
+    <p class="lead" id="note"></p>
+
+    <div id="vGift" class="hide">
+      <button class="gift" id="gift" aria-label="Abrir el regalo"><span class="lid"></span><span class="box"></span></button>
+      <p class="hint">Toca el regalo para descubrir a quién le das obsequio. Asegúrate de que nadie esté mirando tu pantalla.</p>
+    </div>
+
+    <div id="vRes" class="res hide" aria-live="polite">
+      <div class="bigtag"><div class="tg"><i class="hole"></i><span class="mut" style="color:#4d6359;font-weight:700">Le das regalo a</span><span class="who" id="who"></span></div></div>
+      <p class="after">Guarda este enlace: puedes abrirlo de nuevo cuando quieras. No se lo reenvíes a nadie.</p>
+      <button class="btn ghost" id="cover">Volver a tapar</button>
+    </div>
+
+    <div id="vBad" class="bad hide">
+      <h2 style="font-size:34px">Este enlace no funciona</h2>
+      <p>Parece incompleto o mal copiado. Pídele a quien organiza el amigo secreto que te lo envíe de nuevo y ábrelo completo.</p>
+      <p class="small" style="margin-bottom:0"><a href="admin.html">¿Vas a organizar un amigo secreto? Créalo aquí.</a></p>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  AS.garland($('#gar'));
+  let target = '';
+  const show = id => ['#vGift', '#vRes', '#vBad'].forEach(x => $(x).classList.toggle('hide', x !== id));
+
+  const load = () => {
+    const raw = location.hash.replace(/^#/, '');
+    const d = raw ? AS.unpack(raw) : null;
+    $('#gift').classList.remove('open');
+    if (!Array.isArray(d) || d[0] !== 1 || !d[1] || !d[2]) {
+      $('#hi').textContent = raw ? 'Ups' : 'Amigo Secreto';
+      $('#chips').innerHTML = ''; $('#note').textContent = '';
+      if (!raw) { $('#vBad h2').textContent = 'Necesitas tu enlace personal'; $('#vBad p').textContent = 'Cada participante recibe un enlace privado de quien organiza. Ábrelo completo para ver a quién le das regalo.'; }
+      show('#vBad'); return;
+    }
+    const [, name, tgt, title, budget, date, place, note] = d;
+    target = tgt;
+    $('#ev').textContent = title || 'Amigo Secreto Navideño';
+    $('#hi').textContent = 'Hola, ' + name;
+    $('#chips').innerHTML = AS.chips({ budget, date, place });
+    $('#note').textContent = note || '';
+    document.title = (title || 'Amigo Secreto') + ' · ' + name;
+    show('#vGift');
+  };
+
+  $('#gift').addEventListener('click', () => {
+    const g = $('#gift'); if (g.classList.contains('open')) return;
+    g.classList.add('open');
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { $('#who').textContent = target; show('#vRes'); $('#cover').focus({ preventScroll: true }); }, rm ? 0 : 750);
+  });
+  $('#cover').addEventListener('click', () => { $('#gift').classList.remove('open'); show('#vGift'); $('#gift').focus(); });
+  addEventListener('hashchange', load);
+  load();
+}
+</script>
+</body>
+</html>

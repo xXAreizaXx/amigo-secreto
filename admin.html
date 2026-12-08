@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Organizar Amigo Secreto</title>
+<meta name="description" content="Organiza un amigo secreto navideño y envía a cada persona su enlace privado.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='13' width='22' height='16' rx='2' fill='%23c8102e'/%3E%3Crect x='3' y='9' width='26' height='6' rx='2' fill='%23a10c23'/%3E%3Cpath d='M16 9v20' stroke='%23e9b949' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+#fPeople{min-height:250px;line-height:1.7}
+.saved{list-style:none;padding:0;margin:8px 0 0}
+.saved li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.saved a{font-weight:800}
+.game h2{font-size:clamp(34px,5vw,48px)}
+.game .chips .chip{background:var(--soft);border-color:var(--line);color:var(--ink)}
+#cpFb{margin-top:12px;min-height:110px;font-size:14px}
+.cnt{font-weight:600;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <svg class="garland" id="gar" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h1 id="hTitle">Organiza tu amigo secreto</h1>
+    <p class="lead" id="hLead">Escribe los nombres, haz el sorteo y envía a cada persona su enlace privado. Nadie más ve los resultados y no se guardan en ningún servidor.</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+
+    <section id="vNew">
+      <div class="grid2">
+        <div class="panel">
+          <h3>Datos del intercambio</h3>
+          <label for="fTitle">Nombre del evento</label>
+          <input id="fTitle" maxlength="60" placeholder="Amigo Secreto Navideño">
+          <div class="two">
+            <div><label for="fBudget">Presupuesto</label><input id="fBudget" maxlength="30" placeholder="$50.000"></div>
+            <div><label for="fDate">Fecha</label><input id="fDate" type="date"></div>
+          </div>
+          <label for="fPlace">Lugar</label>
+          <input id="fPlace" maxlength="60" placeholder="Casa de la abuela">
+          <label for="fNote">Mensaje para todos</label>
+          <textarea id="fNote" rows="3" maxlength="200" placeholder="Traigan el regalo envuelto y con el nombre de quien lo recibe."></textarea>
+        </div>
+        <div class="panel">
+          <label for="fPeople">Participantes <span class="cnt" id="pCount"></span></label>
+          <textarea id="fPeople" placeholder="Un nombre por línea&#10;Ana&#10;Carlos&#10;María"></textarea>
+          <p class="mut small" style="margin:8px 0 0">Mínimo 3 personas, un nombre por línea, sin repetir. Nadie puede sacarse a sí mismo.</p>
+          <div class="row"><button class="btn" id="bDraw">Hacer el sorteo</button></div>
+          <p class="msg bad" id="dMsg" role="status"></p>
+        </div>
+      </div>
+      <div class="panel hide" id="savedBox" style="margin-top:20px">
+        <h3>Sorteos guardados en este dispositivo</h3>
+        <ul class="saved" id="saved"></ul>
+      </div>
+    </section>
+
+    <section id="vGame" class="game hide">
+      <h2 id="gTitle"></h2>
+      <ul class="chips" id="gChips"></ul>
+
+      <div class="panel" style="margin-top:18px">
+        <h3>Tu enlace de administrador</h3>
+        <p class="mut small" style="margin:0">Con este enlace vuelves a esta página y recuperas los enlaces de todos. Guárdalo, por ejemplo enviándotelo a ti mismo.</p>
+        <div class="keybox"><input id="adminUrl" readonly aria-label="Enlace de administrador"><button class="btn gold" id="bAdmin">Copiar</button></div>
+        <p class="warn">No lo compartas: quien lo tenga puede abrir el enlace de cualquier participante.</p>
+      </div>
+
+      <div class="panel" style="margin-top:18px">
+        <h3 id="pHead"></h3>
+        <p class="mut small" style="margin:0">Envía a cada persona solo su enlace, por mensaje privado. Aquí no se muestra quién le tocó a quién.</p>
+        <table>
+          <thead><tr><th>Participante</th><th></th></tr></thead>
+          <tbody id="tBody"></tbody>
+        </table>
+        <div class="row">
+          <button class="btn gold" id="bAll">Copiar todos los mensajes</button>
+          <button class="btn ghost" id="bRedo">Volver a sortear</button>
+          <button class="btn ghost" id="bEdit">Editar datos o nombres</button>
+          <a class="btn ghost" href="admin.html" id="bNew">Nuevo sorteo</a>
+        </div>
+        <p class="msg bad" id="gMsg" role="status"></p>
+        <textarea id="cpFb" class="hide" readonly aria-label="Texto para copiar"></textarea>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <h3>Así se mantiene privado</h3>
+    <p>Todo el sorteo viaja dentro de los enlaces, en la parte que va después del símbolo #. Esa parte nunca se envía a GitHub ni a ningún servidor, y la página no guarda nada fuera de tu navegador.</p>
+    <p>Cada participante solo puede abrir su propio enlace. Si vuelves a sortear, los enlaces anteriores siguen abriendo el sorteo viejo: avisa a todos que usen los nuevos.</p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const esc = AS.esc;
+  AS.garland($('#gar'));
+  const KEY = 'amigo-secreto-admin-v1';
+  const base = location.href.split('#')[0].replace(/admin\.html$/, '');
+  let game = null, links = [], adminLink = '', armRedo = null;
+
+  const lsGet = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  const lsSet = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  const names = () => $('#fPeople').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const updCount = () => { const n = names().length; $('#pCount').textContent = n ? `(${n})` : ''; };
+  const val = id => $(id).value.trim();
+
+  const validate = ns => {
+    if (ns.length < 3) return 'Necesitas al menos 3 participantes.';
+    if (ns.some(n => n.length > 40)) return 'Cada nombre puede tener máximo 40 caracteres.';
+    const seen = new Set;
+    for (const n of ns) { const s = slug(n); if (seen.has(s)) return `"${n}" está repetido. Agrega el apellido o una inicial.`; seen.add(s); }
+    return '';
+  };
+
+  const draw = (ev, ns) => {
+    const data = [1, ev.title, ev.budget, ev.date, ev.place, ev.note, ns, AS.derange(ns.length)];
+    location.hash = AS.pack(data);
+  };
+
+  $('#fPeople').addEventListener('input', updCount);
+  $('#bDraw').addEventListener('click', () => {
+    const ns = names(), bad = validate(ns); $('#dMsg').textContent = bad; if (bad) return;
+    draw({ title: val('#fTitle'), budget: val('#fBudget'), date: $('#fDate').value, place: val('#fPlace'), note: val('#fNote') }, ns);
+    scrollTo(0, 0);
+  });
+
+  const msgFor = (name, url) => {
+    let t = `Hola ${name}, este es tu enlace privado para el ${game.title || 'Amigo Secreto Navideño'}:\n${url}\n\nÁbrelo cuando nadie esté mirando y descubre a quién le das regalo. No se lo reenvíes a nadie.`;
+    const d = AS.fmtDate(game.date);
+    if (game.budget) t += `\nPresupuesto: ${game.budget}.`;
+    if (d) t += `\nIntercambio: ${d}${game.place ? ', ' + game.place : ''}.`;
+    return t;
+  };
+
+  const copy = async (txt, btn) => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+    const fb = $('#cpFb');
+    if (!ok) { fb.value = txt; fb.classList.remove('hide'); fb.focus(); fb.select(); } else fb.classList.add('hide');
+    const o = btn.textContent; btn.textContent = ok ? '¡Copiado!' : 'Cópialo de abajo'; setTimeout(() => btn.textContent = o, 1800);
+  };
+
+  const renderSaved = () => {
+    const list = lsGet();
+    $('#savedBox').classList.toggle('hide', !list.length);
+    $('#saved').innerHTML = list.map((g, i) => `<li><a href="admin.html#${esc(g.h)}">${esc(g.t || 'Amigo Secreto')}</a><span class="mut small">${esc(g.n)} personas · ${esc(new Date(g.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }))}</span><button class="btn ghost sm" data-del="${i}">Quitar de la lista</button></li>`).join('');
+  };
+  $('#saved').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const l = lsGet(); l.splice(+b.dataset.del, 1); lsSet(l); renderSaved(); });
+
+  const renderGame = h => {
+    const [, title, budget, date, place, note, ns, perm] = game.raw;
+    game = { raw: game.raw, title, budget, date, place, note, ns, perm };
+    adminLink = base + 'admin.html#' + h;
+    links = ns.map((n, i) => base + '#' + AS.pack([1, n, ns[perm[i]], title, budget, date, place, note]));
+    $('#hTitle').textContent = 'Panel del organizador';
+    $('#hLead').textContent = 'Sorteo listo. Envía a cada persona su enlace privado.';
+    $('#gTitle').textContent = title || 'Amigo Secreto Navideño';
+    $('#gChips').innerHTML = AS.chips({ budget, date, place });
+    $('#adminUrl').value = adminLink;
+    $('#pHead').textContent = `${ns.length} participantes`;
+    const share = !!navigator.share;
+    $('#tBody').innerHTML = ns.map((n, i) => `<tr><td><b>${esc(n)}</b></td><td class="acts"><button class="btn ghost sm" data-cp="${i}">Copiar mensaje</button><a class="btn wa sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(msgFor(n, links[i]))}">WhatsApp</a>${share ? `<button class="btn ghost sm" data-sh="${i}">Compartir</button>` : ''}</td></tr>`).join('');
+    document.title = (title || 'Amigo Secreto') + ' · Organizador';
+    const list = lsGet().filter(g => g.h !== h); list.unshift({ h, t: title, n: ns.length, at: Date.now() }); lsSet(list.slice(0, 20));
+  };
+
+  const fillForm = g => {
+    $('#fTitle').value = g ? g.title || '' : ''; $('#fBudget').value = g ? g.budget || '' : ''; $('#fDate').value = g ? g.date || '' : '';
+    $('#fPlace').value = g ? g.place || '' : ''; $('#fNote').value = g ? g.note || '' : ''; $('#fPeople').value = g ? g.ns.join('\n') : ''; updCount();
+  };
+
+  const load = () => {
+    const h = location.hash.replace(/^#/, ''), d = h ? AS.unpack(h) : null;
+    $('#gMsg').textContent = ''; $('#cpFb').classList.add('hide');
+    if (Array.isArray(d) && d[0] === 1 && Array.isArray(d[6]) && Array.isArray(d[7]) && d[6].length === d[7].length) {
+      game = { raw: d }; renderGame(h);
+      $('#vNew').classList.add('hide'); $('#vGame').classList.remove('hide');
+    } else {
+      $('#hTitle').textContent = 'Organiza tu amigo secreto';
+      $('#hLead').textContent = 'Escribe los nombres, haz el sorteo y envía a cada persona su enlace privado. Nadie más ve los resultados y no se guardan en ningún servidor.';
+      $('#vGame').classList.add('hide'); $('#vNew').classList.remove('hide');
+      $('#dMsg').textContent = h ? 'Ese enlace de administrador no es válido. Revisa que lo hayas copiado completo.' : '';
+      document.title = 'Organizar Amigo Secreto';
+      renderSaved();
+    }
+  };
+
+  $('#bAdmin').addEventListener('click', e => copy(adminLink, e.currentTarget));
+  $('#tBody').addEventListener('click', async e => {
+    const c = e.target.closest('[data-cp]'), s = e.target.closest('[data-sh]');
+    if (c) { const i = +c.dataset.cp; copy(msgFor(game.ns[i], links[i]), c); }
+    if (s) { const i = +s.dataset.sh; try { await navigator.share({ title: game.title || 'Amigo Secreto', text: msgFor(game.ns[i], links[i]) }); } catch (x) {} }
+  });
+  $('#bAll').addEventListener('click', e => copy(game.ns.map((n, i) => `— ${n} —\n${msgFor(n, links[i])}`).join('\n\n'), e.currentTarget));
+  $('#bRedo').addEventListener('click', () => {
+    const b = $('#bRedo');
+    if (!armRedo) { b.textContent = 'Toca otra vez para confirmar'; $('#gMsg').textContent = 'Se crean enlaces nuevos. Si ya enviaste los anteriores, avisa que usen los nuevos.'; armRedo = setTimeout(() => { armRedo = null; b.textContent = 'Volver a sortear'; $('#gMsg').textContent = ''; }, 5000); return; }
+    clearTimeout(armRedo); armRedo = null; b.textContent = 'Volver a sortear';
+    draw(game, game.ns); scrollTo(0, 0);
+  });
+  $('#bEdit').addEventListener('click', () => { const g = game; history.pushState(null, '', 'admin.html'); load(); fillForm(g); $('#fTitle').focus(); });
+  $('#bNew').addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', 'admin.html'); load(); fillForm(null); scrollTo(0, 0); });
+
+  addEventListener('hashchange', load);
+  addEventListener('popstate', load);
+  load();
+}
+</script>
+</body>
+</html>
